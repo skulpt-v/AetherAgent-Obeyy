@@ -78,6 +78,7 @@ class Database:
 
     def _now(self) -> str:
         """UTC zamanını ISO 8601 formatında döndürür."""
+
         return datetime.now(timezone.utc).isoformat()
 
     def create_conversation(
@@ -231,6 +232,25 @@ class Database:
         )
 
         return cursor.fetchone()
+
+    def get_conversations(self):
+        """Tüm konuşmaları son güncellenen konuşmadan başlayarak getirir."""
+
+        cursor = self.connection.cursor()
+
+        cursor.execute(
+            """
+            SELECT
+                id,
+                title,
+                created_at,
+                updated_at
+            FROM conversations
+            ORDER BY updated_at DESC, id DESC
+            """
+        )
+
+        return cursor.fetchall()
 
     def get_conversation(
         self,
