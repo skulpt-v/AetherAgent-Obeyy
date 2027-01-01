@@ -5,15 +5,14 @@ import streamlit as st
 from memory import Database
 from core.agent import AetherAgent
 
-from ui.css import inject_css
-from ui.mobile_nav import render
-from ui.sidebar import render_sidebar
+from ui.styles.css import inject_css
+from ui.components.sidebar import render_sidebar
 
-from ui.pages.chat_page import render_chat_page
-from ui.pages.memory_page import render_memory_page
-from ui.pages.settings_page import render_settings_page
+from ui.screens.chat_page import render_chat_page
+from ui.screens.memory_page import render_memory_page
+from ui.screens.settings_page import render_settings_page
 
-from ui.themes import (
+from ui.styles.themes import (
     DEFAULT_THEME_NAME,
     get_theme,
 )
@@ -23,7 +22,7 @@ from ui.themes import (
 # PROJE
 # ==========================================================
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 LOGO_PATH = (
     BASE_DIR
@@ -38,7 +37,7 @@ LOGO_PATH = (
 
 st.set_page_config(
     page_title="Obeyy",
-    page_icon="🤖",
+    page_icon=str(LOGO_PATH),  # ← Assets logosu favicon olarak kullanılır
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -70,7 +69,6 @@ def get_database() -> Database:
     """
     Uygulamanın ortak Database instance'ını oluşturur.
     """
-
     return Database()
 
 
@@ -82,12 +80,11 @@ database = get_database()
 # ==========================================================
 
 @st.cache_resource
-def get_agent(database: Database) -> AetherAgent:
+def get_agent(_database: Database) -> AetherAgent:
     """
     Uygulamanın ortak AetherAgent instance'ını oluşturur.
     """
-
-    return AetherAgent(database)
+    return AetherAgent(_database)
 
 
 agent = get_agent(database)
@@ -101,7 +98,6 @@ def get_conversations():
     """
     Tüm konuşmaları getirir.
     """
-
     return database.get_conversations()
 
 
@@ -125,19 +121,11 @@ def delete_conversation(
 ) -> None:
     """
     Konuşmayı siler.
-
-    Aktif konuşma silindiyse:
-    - başka konuşma varsa onu seçer
-    - hiç konuşma kalmadıysa yeni konuşma oluşturur
     """
 
     database.delete_conversation(
         conversation_id
     )
-
-    # ------------------------------------------------------
-    # Aktif konuşma silindiyse yeni konuşma seç
-    # ------------------------------------------------------
 
     if (
         st.session_state.get("conversation_id")
@@ -158,7 +146,7 @@ def delete_conversation(
 
 
 # ==========================================================
-# İLK KONUŞMA
+# İLK KONUŞMA / AKTİF KONUŞMA KONTROLÜ
 # ==========================================================
 
 conversations = get_conversations()
@@ -175,9 +163,7 @@ else:
     }
 
     current_conversation_id = (
-        st.session_state.get(
-            "conversation_id"
-        )
+        st.session_state.get("conversation_id")
     )
 
     if (
@@ -277,10 +263,3 @@ else:
     st.session_state.page = "chat"
 
     st.rerun()
-
-
-# ==========================================================
-# MOBİL NAVİGASYON
-# ==========================================================
-
-render()

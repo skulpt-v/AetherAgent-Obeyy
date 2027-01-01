@@ -1,11 +1,11 @@
+
 import logging
 
-from groq import Groq
+from google import genai
+from google.genai import types
 
 from config.settings import Config
 
-# Streamlit Cloud'da dosyaya log yazmak yerine
-# uygulamanın kendi log sistemini kullanıyoruz.
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -15,84 +15,70 @@ logger = logging.getLogger("LLM_Client")
 
 
 class LLMClient:
-    """Groq modeli ile iletişim kuran güvenli LLM istemcisi."""
+    """Gemini modeli ile iletişim kuran LLM istemcisi."""
 
     def __init__(self):
-        # Ayarların doğruluğunu kontrol et.
         Config.validate()
 
         try:
-            self.client = Groq(
-                api_key=Config.GROQ_API_KEY
+            self.client = genai.Client(
+                api_key=Config.GEMINI_API_KEY
             )
 
             self.model_name = Config.MODEL_NAME
 
             logger.info(
-                "Groq Client başarıyla başlatıldı ve API'ye bağlandı."
+                "Gemini Client başarıyla başlatıldı. Model: %s",
+                self.model_name
             )
 
         except Exception as error:
-            logger.error(
-                f"Groq Client başlatılırken hata oluştu: {error}"
+            logger.exception(
+                "Gemini Client başlatılırken hata oluştu."
             )
-            raise
+            raise RuntimeError(
+                f"Gemini istemcisi başlatılamadı: {error}"
+            ) from error
 
     def ask(
         self,
         prompt: str,
         system_instruction: str = None
     ) -> str:
-        """
-        Modele güvenli bir şekilde soru sorar
-        ve yanıtı döndürür.
-        """
+        """Gemini modeline istek gönderir ve yanıtı döndürür."""
 
         try:
-            messages = []
+            config = types.GenerateContentConfig(
+                temperature=0.7,
+                system_instruction=system_instruction
+                if system_instruction else None
+            )
 
-            # Sistem talimatı varsa ilk mesaj olarak ekle.
-            if system_instruction:
-                messages.append({
-                    "role": "system",
-                    "content": system_instruction
-                })
-
-            # Kullanıcı isteğini ekle.
-            messages.append({
-                "role": "user",
-                "content": prompt
-            })
-
-            response = self.client.chat.completions.create(
+            response = self.client.models.generate_content(
                 model=self.model_name,
-                messages=messages,
-                temperature=0.7
+                contents=prompt,
+                config=config
             )
 
-            if (
-                response.choices
-                and response.choices[0].message
-                and response.choices[0].message.content
-            ):
-                return response.choices[0].message.content
+            answer = response.text
 
-            logger.warning(
-                "Groq API'den boş bir yanıt döndü."
-            )
+            if answer and answer.strip():
+                return answer.strip()
+
+            logger.warning("Gemini API boş yanıt döndürdü.")
 
             return (
-                "Üzgünüm, boşluğa düştüm. "
-                "Bu sorguya anlamlı bir yanıt üretemedim."
+                "Üzgünüm, bu sorguya anlamlı "
+                "bir yanıt üretemedim."
             )
 
         except Exception as error:
-            error_message = (
-                "API Bağlantı Hatası: "
-                f"Sunucuyla iletişim kurulamadı. Detay: {error}"
+            logger.exception(
+                "Gemini API isteği başarısız oldu."
             )
 
-            logger.error(error_message)
-
-            return error_message
-
+            return (
+                "API Bağlantı Hatası: "
+                f"Gemini sunucusuyla iletişim kurulamadı. "
+                f"Detay: {error}"
+            )

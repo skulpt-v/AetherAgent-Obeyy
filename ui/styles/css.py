@@ -12,6 +12,10 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
     compact_mode:
         Kompakt sohbet görünümünü aktif eder.
+
+    Sidebar davranışı:
+        - Masaüstünde sidebar sürekli açık.
+        - Mobilde sidebar açılıp kapanabilir.
     """
 
     # ======================================================
@@ -54,7 +58,6 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
     compact_css = ""
 
     if compact_mode:
-
         compact_css = f"""
         .main .block-container {{
             max-width: 900px !important;
@@ -98,14 +101,21 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 {APP_BACKGROUND};
 
             color: {APP_TEXT};
+
             background-attachment: fixed;
+
+            overflow-x: hidden;
         }}
 
 
         .main .block-container {{
             max-width: 1100px;
+
             padding-top: 2rem;
             padding-bottom: 5rem;
+
+            margin-left: auto;
+            margin-right: auto;
         }}
 
 
@@ -122,9 +132,16 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
         /* ==================================================
            SIDEBAR
+           
+           MASAÜSTÜ:
+           Sidebar sürekli açık kalır.
+
+           MOBİL:
+           Sidebar Streamlit tarafından açılıp kapatılabilir.
            ================================================== */
 
         section[data-testid="stSidebar"] {{
+
             background:
                 radial-gradient(
                     circle at 50% 0%,
@@ -134,13 +151,25 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 {SIDEBAR_BACKGROUND};
 
             border-right: 1px solid {BORDER};
+
+            min-width: 280px;
+            max-width: 340px;
+        }}
+
+
+        section[data-testid="stSidebar"] > div {{
+            background: transparent !important;
         }}
 
 
         section[data-testid="stSidebar"] button {{
+
             border-radius: 10px;
+
             border: 1px solid {BORDER};
+
             background-color: {BUTTON_BACKGROUND};
+
             color: {APP_TEXT};
 
             transition:
@@ -151,9 +180,14 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
 
         section[data-testid="stSidebar"] button:hover {{
+
             background-color: {BUTTON_HOVER};
+
             border-color: {ACCENT};
+
             color: {APP_TEXT};
+
+            transform: translateY(-1px);
         }}
 
 
@@ -161,6 +195,45 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
         section[data-testid="stSidebar"] h2,
         section[data-testid="stSidebar"] h3 {{
             color: {APP_TEXT} !important;
+        }}
+
+
+        section[data-testid="stSidebar"] p {{
+            color: {APP_TEXT};
+        }}
+
+
+        /* ==================================================
+           SIDEBAR KAPATMA BUTONU
+           
+           MASAÜSTÜNDE GİZLİ.
+           Mobilde tekrar görünür.
+           ================================================== */
+
+        section[data-testid="stSidebar"]
+        button[kind="headerNoPadding"] {{
+
+            border: none !important;
+
+            background: transparent !important;
+
+            box-shadow: none !important;
+
+            color: {SECONDARY_TEXT} !important;
+        }}
+
+
+        /* ==================================================
+           SIDEBAR AÇMA BUTONU
+           
+           MASAÜSTÜNDE GİZLİ.
+           
+           Mobilde sidebar kapalıysa görünür.
+           ================================================== */
+
+        button[data-testid="stSidebarCollapsedControl"] {{
+
+            display: none !important;
         }}
 
 
@@ -175,16 +248,22 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
         .logo-title {{
             font-size: 32px;
+
             font-weight: 800;
+
             letter-spacing: -1.5px;
+
             margin-top: 4px;
+
             color: {APP_TEXT} !important;
         }}
 
 
         .logo-subtitle {{
             color: {SECONDARY_TEXT} !important;
+
             font-size: 14px;
+
             margin-top: -5px;
         }}
 
@@ -195,16 +274,22 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
         .obeyy-title {{
             font-size: 42px;
+
             font-weight: 800;
+
             letter-spacing: -2px;
+
             margin-bottom: 0;
+
             color: {APP_TEXT} !important;
         }}
 
 
         .obeyy-subtitle {{
             color: {SECONDARY_TEXT} !important;
+
             font-size: 15px;
+
             margin-top: -5px;
         }}
 
@@ -214,10 +299,13 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         div[data-testid="stChatMessage"] {{
+
             background: transparent !important;
+
             border: none !important;
 
             width: 100%;
+
             display: flex !important;
 
             align-items: flex-start;
@@ -236,7 +324,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
         div[data-testid="stChatMessage"]:has(
             [data-testid="chatAvatarIcon-assistant"]
         ) {{
+
             flex-direction: row !important;
+
             justify-content: flex-start !important;
         }}
 
@@ -247,9 +337,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
         [data-testid="stChatMessageContent"] {{
 
             background: {ASSISTANT_BUBBLE} !important;
+
             color: {ASSISTANT_BUBBLE_TEXT} !important;
 
             border: 1px solid {BUBBLE_BORDER};
+
             border-radius: 18px;
 
             padding: 13px 17px;
@@ -285,6 +377,7 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             [data-testid="chatAvatarIcon-assistant"]
         )
         [data-testid="stChatMessageContent"] em {{
+
             color: {ASSISTANT_BUBBLE_TEXT} !important;
         }}
 
@@ -296,7 +389,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
         div[data-testid="stChatMessage"]:has(
             [data-testid="chatAvatarIcon-user"]
         ) {{
+
             flex-direction: row-reverse !important;
+
             justify-content: flex-start !important;
         }}
 
@@ -307,9 +402,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
         [data-testid="stChatMessageContent"] {{
 
             background: {USER_BUBBLE} !important;
+
             color: {USER_BUBBLE_TEXT} !important;
 
             border: 1px solid {BUBBLE_BORDER};
+
             border-radius: 18px;
 
             padding: 13px 17px;
@@ -345,6 +442,7 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             [data-testid="chatAvatarIcon-user"]
         )
         [data-testid="stChatMessageContent"] em {{
+
             color: {USER_BUBBLE_TEXT} !important;
         }}
 
@@ -358,6 +456,7 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
         div[data-testid="stChatMessage"]
         [data-testid="chatAvatarIcon-assistant"] {{
+
             flex-shrink: 0;
         }}
 
@@ -367,8 +466,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         div[data-testid="stChatMessageContent"] pre {{
+
             border-radius: 10px;
+
             overflow-x: auto;
+
             max-width: 100%;
         }}
 
@@ -383,14 +485,19 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         div[data-testid="stChatInput"] {{
+
             border-radius: 15px;
+
             border: 1px solid {BORDER};
+
             background-color: {INPUT_BACKGROUND};
         }}
 
 
         div[data-testid="stChatInput"] textarea {{
+
             color: {INPUT_TEXT} !important;
+
             background-color: {INPUT_BACKGROUND} !important;
         }}
 
@@ -406,8 +513,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
         input,
         textarea {{
+
             color: {INPUT_TEXT} !important;
+
             background-color: {INPUT_BACKGROUND} !important;
+
             border-color: {BORDER} !important;
         }}
 
@@ -423,8 +533,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         div[data-baseweb="select"] > div {{
+
             background-color: {INPUT_BACKGROUND} !important;
+
             border-color: {BORDER} !important;
+
             color: {INPUT_TEXT} !important;
         }}
 
@@ -439,6 +552,7 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         .stButton > button {{
+
             border-radius: 10px;
 
             border: 1px solid {BORDER};
@@ -457,8 +571,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
 
         .stButton > button:hover {{
+
             background-color: {BUTTON_HOVER};
+
             border-color: {ACCENT};
+
             color: {APP_TEXT};
 
             transform: translateY(-1px);
@@ -488,10 +605,13 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
            ================================================== */
 
         .memory-card {{
+
             padding: 18px;
+
             margin-bottom: 14px;
 
             border: 1px solid {BORDER};
+
             border-radius: 14px;
 
             background: {CARD_BACKGROUND};
@@ -499,9 +619,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
 
         .settings-card {{
+
             padding: 20px;
 
             border: 1px solid {BORDER};
+
             border-radius: 16px;
 
             background: {CARD_BACKGROUND};
@@ -550,19 +672,30 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
 
         /* ==================================================
-           MOBİL ARAYÜZ
+           MOBİL
+           
+           Sidebar burada tekrar açılıp kapanabilir.
            ================================================== */
 
         @media only screen and (max-width: 768px) {{
 
+            /* --------------------------------------------------
+               ANA KONTEYNER
+               -------------------------------------------------- */
+
             .main .block-container {{
+
                 max-width: 100% !important;
+
                 width: 100% !important;
 
                 padding-top: 0.8rem !important;
+
                 padding-left: 0.55rem !important;
+
                 padding-right: 0.55rem !important;
-                padding-bottom: 6rem !important;
+
+                padding-bottom: 2rem !important;
 
                 overflow-x: hidden !important;
             }}
@@ -573,19 +706,106 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* SIDEBAR */
+            /* --------------------------------------------------
+               MOBİL SIDEBAR
+               
+               Mobilde sidebar açılıp kapanabilir.
+               -------------------------------------------------- */
 
             section[data-testid="stSidebar"] {{
-                width: 82vw !important;
+
+                width: min(86vw, 340px) !important;
+
                 max-width: 340px !important;
+
+                min-width: 280px !important;
+
+                z-index: 999999 !important;
             }}
 
 
-            /* BAŞLIK */
+            section[data-testid="stSidebar"] > div {{
+
+                width: 100% !important;
+
+                max-width: 100% !important;
+            }}
+
+
+            /* --------------------------------------------------
+               MOBİL SIDEBAR KAPATMA BUTONU
+               -------------------------------------------------- */
+
+            section[data-testid="stSidebar"]
+            button[kind="headerNoPadding"] {{
+
+                display: flex !important;
+
+                border: none !important;
+
+                background: transparent !important;
+
+                box-shadow: none !important;
+
+                color: {SECONDARY_TEXT} !important;
+            }}
+
+
+            /* --------------------------------------------------
+               MOBİL SIDEBAR AÇMA BUTONU
+               
+               Sidebar kapalıyken Streamlit bunu gösterir.
+               -------------------------------------------------- */
+
+            button[data-testid="stSidebarCollapsedControl"] {{
+
+                display: flex !important;
+
+                position: fixed !important;
+
+                top: 8px !important;
+
+                left: 8px !important;
+
+                width: 42px !important;
+
+                height: 42px !important;
+
+                min-width: 42px !important;
+
+                z-index: 999999 !important;
+
+                border-radius: 11px !important;
+
+                border: 1px solid {BORDER} !important;
+
+                background: {CARD_BACKGROUND} !important;
+
+                color: {APP_TEXT} !important;
+
+                box-shadow:
+                    0 4px 18px rgba(0, 0, 0, 0.12) !important;
+            }}
+
+
+            button[data-testid="stSidebarCollapsedControl"]:hover {{
+
+                border-color: {ACCENT} !important;
+
+                background: {BUTTON_HOVER} !important;
+            }}
+
+
+            /* --------------------------------------------------
+               BAŞLIK
+               -------------------------------------------------- */
 
             .obeyy-title {{
+
                 font-size: 29px !important;
+
                 letter-spacing: -1.2px !important;
+
                 word-break: normal !important;
             }}
 
@@ -595,21 +815,30 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* LOGO */
+            /* --------------------------------------------------
+               LOGO
+               -------------------------------------------------- */
 
             div[data-testid="stImage"] img {{
+
                 max-width: 100% !important;
+
                 height: auto !important;
             }}
 
 
-            /* CHAT MESAJI */
+            /* --------------------------------------------------
+               CHAT MESAJI
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessage"] {{
+
                 width: 100% !important;
+
                 max-width: 100% !important;
 
                 margin-top: 7px !important;
+
                 margin-bottom: 7px !important;
 
                 padding: 0 !important;
@@ -618,15 +847,17 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* CHAT MESSAGE İÇ YAPI */
-
             div[data-testid="stChatMessage"] > div {{
+
                 min-width: 0 !important;
+
                 max-width: 100% !important;
             }}
 
 
-            /* ASİSTAN BALONU */
+            /* --------------------------------------------------
+               ASİSTAN BALONU
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessage"]:has(
                 [data-testid="chatAvatarIcon-assistant"]
@@ -634,11 +865,13 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             [data-testid="stChatMessageContent"] {{
 
                 width: auto !important;
+
                 max-width: calc(100vw - 65px) !important;
 
                 min-width: 0 !important;
 
                 margin-left: 6px !important;
+
                 margin-right: 0 !important;
 
                 padding: 10px 12px !important;
@@ -646,16 +879,22 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 border-radius: 15px !important;
 
                 font-size: 14px !important;
+
                 line-height: 1.5 !important;
 
                 overflow: hidden !important;
+
                 overflow-wrap: anywhere !important;
+
                 word-wrap: break-word !important;
+
                 word-break: break-word !important;
             }}
 
 
-            /* KULLANICI BALONU */
+            /* --------------------------------------------------
+               KULLANICI BALONU
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessage"]:has(
                 [data-testid="chatAvatarIcon-user"]
@@ -663,11 +902,13 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             [data-testid="stChatMessageContent"] {{
 
                 width: auto !important;
+
                 max-width: calc(100vw - 65px) !important;
 
                 min-width: 0 !important;
 
                 margin-right: 6px !important;
+
                 margin-left: 0 !important;
 
                 padding: 10px 12px !important;
@@ -675,25 +916,36 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 border-radius: 15px !important;
 
                 font-size: 14px !important;
+
                 line-height: 1.5 !important;
 
                 overflow: hidden !important;
+
                 overflow-wrap: anywhere !important;
+
                 word-wrap: break-word !important;
+
                 word-break: break-word !important;
             }}
 
 
-            /* AVATAR */
+            /* --------------------------------------------------
+               AVATAR
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessage"] > div:first-child {{
+
                 width: 30px !important;
+
                 min-width: 30px !important;
+
                 max-width: 30px !important;
             }}
 
 
-            /* NORMAL METİN */
+            /* --------------------------------------------------
+               NORMAL METİN
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessageContent"] p,
             div[data-testid="stChatMessageContent"] li,
@@ -702,27 +954,33 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 max-width: 100% !important;
 
                 overflow-wrap: anywhere !important;
+
                 word-wrap: break-word !important;
             }}
 
 
-            /* KOD BLOKLARI */
+            /* --------------------------------------------------
+               KOD BLOKLARI
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessageContent"] pre {{
 
                 display: block !important;
 
                 width: 100% !important;
+
                 max-width: 100% !important;
 
                 box-sizing: border-box !important;
 
                 overflow-x: auto !important;
+
                 overflow-y: hidden !important;
 
                 white-space: pre !important;
 
                 font-size: 11px !important;
+
                 line-height: 1.45 !important;
 
                 padding: 10px !important;
@@ -730,11 +988,14 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 border-radius: 9px !important;
 
                 margin-left: 0 !important;
+
                 margin-right: 0 !important;
             }}
 
 
-            /* INLINE CODE */
+            /* --------------------------------------------------
+               INLINE CODE
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessageContent"] code {{
 
@@ -743,19 +1004,26 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
                 font-size: 11px !important;
 
                 overflow-wrap: anywhere !important;
+
                 word-break: break-word !important;
             }}
 
 
-            /* MARKDOWN CONTAINER */
+            /* --------------------------------------------------
+               MARKDOWN
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessageContent"] > div {{
+
                 max-width: 100% !important;
+
                 min-width: 0 !important;
             }}
 
 
-            /* TABLOLAR */
+            /* --------------------------------------------------
+               TABLOLAR
+               -------------------------------------------------- */
 
             div[data-testid="stChatMessageContent"] table {{
 
@@ -771,13 +1039,16 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* CHAT INPUT */
+            /* --------------------------------------------------
+               CHAT INPUT
+               -------------------------------------------------- */
 
             div[data-testid="stChatInput"] {{
 
                 width: calc(100% - 0.6rem) !important;
 
                 margin-left: 0.3rem !important;
+
                 margin-right: 0.3rem !important;
 
                 border-radius: 17px !important;
@@ -796,7 +1067,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* BUTONLAR */
+            /* --------------------------------------------------
+               BUTONLAR
+               -------------------------------------------------- */
 
             .stButton > button {{
 
@@ -810,7 +1083,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* SELECTBOX */
+            /* --------------------------------------------------
+               SELECTBOX
+               -------------------------------------------------- */
 
             div[data-baseweb="select"] {{
 
@@ -820,7 +1095,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* SETTINGS */
+            /* --------------------------------------------------
+               SETTINGS
+               -------------------------------------------------- */
 
             .settings-card {{
 
@@ -834,7 +1111,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* MEMORY */
+            /* --------------------------------------------------
+               MEMORY
+               -------------------------------------------------- */
 
             .memory-card {{
 
@@ -846,7 +1125,9 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             }}
 
 
-            /* COLUMNS */
+            /* --------------------------------------------------
+               COLUMNS
+               -------------------------------------------------- */
 
             div[data-testid="stHorizontalBlock"] {{
 
@@ -858,94 +1139,11 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
 
                 overflow: hidden !important;
             }}
-
-
-            /* MOBİL ALT NAVİGASYON */
-
-            .mobile-nav {{
-
-                position: fixed;
-
-                left: 8px;
-                right: 8px;
-                bottom: 8px;
-
-                height: 56px;
-
-                z-index: 999999;
-
-                display: flex;
-
-                align-items: center;
-                justify-content: space-around;
-
-                border: 1px solid {BORDER};
-
-                border-radius: 17px;
-
-                background:
-                    linear-gradient(
-                        180deg,
-                        #111111,
-                        #0b0b0b
-                    );
-
-                box-shadow:
-                    0 10px 35px rgba(0,0,0,0.30);
-
-                backdrop-filter: blur(20px);
-
-                overflow: hidden;
-            }}
-
-
-            .mobile-nav-item {{
-
-                flex: 1;
-
-                min-width: 0;
-
-                height: 100%;
-
-                display: flex;
-
-                flex-direction: column;
-
-                align-items: center;
-
-                justify-content: center;
-
-                color: #999999;
-
-                font-size: 10px;
-
-                text-decoration: none;
-
-                gap: 2px;
-
-                overflow: hidden;
-            }}
-
-
-            .mobile-nav-item.active {{
-
-                color: #ffffff;
-
-                font-weight: 700;
-            }}
-
-
-            .mobile-nav-icon {{
-
-                font-size: 18px;
-
-                line-height: 19px;
-            }}
         }}
 
 
         /* ==================================================
-           MOBİLDE YATAY TAŞMAYI TAMAMEN ENGELLE
+           MOBİLDE YATAY TAŞMAYI ENGELLE
            ================================================== */
 
         @media only screen and (max-width: 768px) {{
@@ -972,18 +1170,6 @@ def inject_css(theme: dict, compact_mode: bool = False) -> None:
             code {{
 
                 max-width: 100% !important;
-            }}
-        }}
-
-
-        /* ==================================================
-           MASAÜSTÜNDE MOBİL NAV GİZLİ
-           ================================================== */
-
-        @media only screen and (min-width: 769px) {{
-
-            .mobile-nav {{
-                display: none !important;
             }}
         }}
 
