@@ -1,5 +1,6 @@
 
 import logging
+import time
 
 from google import genai
 from google.genai import types
@@ -28,14 +29,12 @@ class LLMClient:
             self.model_name = Config.MODEL_NAME
 
             logger.info(
-                "Gemini Client başarıyla başlatıldı. Model: %s",
+                "Gemini Client başlatıldı. Model: %s",
                 self.model_name
             )
 
         except Exception as error:
-            logger.exception(
-                "Gemini Client başlatılırken hata oluştu."
-            )
+            logger.exception("Gemini Client başlatılamadı.")
             raise RuntimeError(
                 f"Gemini istemcisi başlatılamadı: {error}"
             ) from error
@@ -45,13 +44,20 @@ class LLMClient:
         prompt: str,
         system_instruction: str = None
     ) -> str:
-        """Gemini modeline istek gönderir ve yanıtı döndürür."""
+        """Gemini modelinden yanıt alır."""
+
+        start_time = time.perf_counter()
 
         try:
             config = types.GenerateContentConfig(
-                temperature=0.7,
-                system_instruction=system_instruction
-                if system_instruction else None
+                thinking_config=types.ThinkingConfig(
+                    thinking_level="LOW"
+                ),
+                system_instruction=(
+                    system_instruction
+                    if system_instruction else None
+                ),
+                max_output_tokens=2048,
             )
 
             response = self.client.models.generate_content(
@@ -62,19 +68,26 @@ class LLMClient:
 
             answer = response.text
 
+            elapsed = time.perf_counter() - start_time
+
+            logger.info(
+                "Gemini yanıtı %.2f saniyede üretildi.",
+                elapsed
+            )
+
             if answer and answer.strip():
                 return answer.strip()
 
-            logger.warning("Gemini API boş yanıt döndürdü.")
+            logger.warning("Gemini boş yanıt döndürdü.")
 
-            return (
-                "Üzgünüm, bu sorguya anlamlı "
-                "bir yanıt üretemedim."
-            )
+            return "Bu sorguya anlamlı bir yanıt üretemedim."
 
         except Exception as error:
+            elapsed = time.perf_counter() - start_time
+
             logger.exception(
-                "Gemini API isteği başarısız oldu."
+                "Gemini isteği başarısız. Süre: %.2f saniye",
+                elapsed
             )
 
             return (
